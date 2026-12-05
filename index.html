@@ -1,0 +1,1229 @@
+<!-- index.html — Discord Token Dashboard -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Discord Dashboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #0d1117;
+    color: #e6edf3;
+    min-height: 100vh;
+  }
+
+  /* ── TOKEN GATE ── */
+  #gate {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0d1117 0%, #161b22 100%);
+  }
+
+  .gate-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 16px;
+    padding: 48px 40px;
+    width: 420px;
+    max-width: 95vw;
+    text-align: center;
+  }
+
+  .gate-logo {
+    width: 72px;
+    height: 72px;
+    background: #5865f2;
+    border-radius: 50%;
+    margin: 0 auto 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+
+  .gate-title {
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+
+  .gate-sub {
+    color: #8b949e;
+    font-size: 14px;
+    margin-bottom: 32px;
+    line-height: 1.6;
+  }
+
+  .token-input {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 14px 16px;
+    color: #e6edf3;
+    font-size: 14px;
+    outline: none;
+    font-family: monospace;
+    margin-bottom: 16px;
+    direction: ltr;
+    transition: border-color .2s;
+  }
+
+  .token-input:focus { border-color: #5865f2; }
+
+  .btn-login {
+    width: 100%;
+    background: #5865f2;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+
+  .btn-login:hover { background: #4752c4; }
+  .btn-login:disabled { background: #3d4451; cursor: not-allowed; }
+
+  .gate-err {
+    color: #f85149;
+    font-size: 13px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  .powered {
+    color: #484f58;
+    font-size: 12px;
+    margin-top: 24px;
+  }
+
+  /* ── MAIN APP ── */
+  #app { display: none; }
+
+  .navbar {
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    padding: 0 24px;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .nav-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 2px solid #5865f2;
+  }
+
+  .nav-user { font-size: 14px; color: #8b949e; }
+
+  .btn-logout {
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    border-radius: 8px;
+    padding: 8px 16px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: background .2s;
+  }
+
+  .btn-logout:hover { background: #f85149; border-color: #f85149; }
+
+  .tabs {
+    display: flex;
+    background: #161b22;
+    border-bottom: 1px solid #30363d;
+    overflow-x: auto;
+    padding: 0 24px;
+  }
+
+  .tab {
+    padding: 16px 20px;
+    cursor: pointer;
+    color: #8b949e;
+    font-size: 14px;
+    font-weight: 500;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: color .2s, border-color .2s;
+  }
+
+  .tab.active { color: #5865f2; border-bottom-color: #5865f2; }
+  .tab:hover { color: #e6edf3; }
+
+  .content {
+    padding: 32px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 24px;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  /* ── PROFILE SECTION ── */
+  .profile-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 24px;
+  }
+
+  .profile-banner {
+    height: 120px;
+    background: linear-gradient(135deg, #5865f2, #eb459e);
+  }
+
+  .profile-body {
+    padding: 0 24px 24px;
+    display: flex;
+    align-items: flex-end;
+    gap: 20px;
+    margin-top: -40px;
+    flex-wrap: wrap;
+  }
+
+  .profile-ava {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 4px solid #161b22;
+    background: #0d1117;
+  }
+
+  .profile-info { flex: 1; min-width: 200px; }
+  .profile-name { font-size: 22px; font-weight: 700; color: #fff; margin-top: 8px; }
+  .profile-tag { color: #8b949e; font-size: 14px; }
+
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+
+  .badge {
+    background: #21262d;
+    border: 1px solid #30363d;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    color: #8b949e;
+    cursor: pointer;
+    transition: all .2s;
+  }
+
+  .badge.active-badge { background: #5865f2; color: #fff; border-color: #5865f2; }
+  .badge:hover { background: #5865f2; color: #fff; border-color: #5865f2; }
+
+  /* ── CUSTOMIZER ── */
+  .customizer {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+
+  .custom-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .custom-card h3 {
+    font-size: 15px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    color: #e6edf3;
+  }
+
+  .form-group { margin-bottom: 16px; }
+
+  .form-label {
+    display: block;
+    font-size: 12px;
+    color: #8b949e;
+    margin-bottom: 8px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+  }
+
+  .form-input {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #e6edf3;
+    font-size: 14px;
+    outline: none;
+    transition: border-color .2s;
+  }
+
+  .form-input:focus { border-color: #5865f2; }
+
+  .form-textarea {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #e6edf3;
+    font-size: 14px;
+    outline: none;
+    resize: vertical;
+    min-height: 80px;
+    font-family: inherit;
+    transition: border-color .2s;
+  }
+
+  .form-textarea:focus { border-color: #5865f2; }
+
+  .btn-action {
+    background: #5865f2;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+    width: 100%;
+  }
+
+  .btn-action:hover { background: #4752c4; }
+
+  .btn-danger {
+    background: #da3633;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+    width: 100%;
+  }
+
+  .btn-danger:hover { background: #b91c1c; }
+
+  /* ── MESSAGES TABLE ── */
+  .msg-table {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+
+  .msg-table table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  .msg-table th {
+    background: #21262d;
+    padding: 12px 16px;
+    text-align: right;
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #8b949e;
+    font-weight: 600;
+    letter-spacing: .5px;
+  }
+
+  .msg-table td {
+    padding: 12px 16px;
+    border-top: 1px solid #21262d;
+    font-size: 13px;
+    vertical-align: top;
+  }
+
+  .msg-table tr:hover td { background: #1c2128; }
+
+  .msg-deleted { color: #f85149; font-style: italic; }
+  .msg-edited { color: #d29922; }
+  .msg-normal { color: #e6edf3; }
+
+  .msg-badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    margin-left: 6px;
+  }
+
+  .badge-del { background: #3d1b1b; color: #f85149; }
+  .badge-edit { background: #3d2e00; color: #d29922; }
+  .badge-normal { background: #1c2128; color: #8b949e; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #21262d;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-size: 14px;
+    z-index: 9999;
+    opacity: 0;
+    transition: opacity .3s;
+    pointer-events: none;
+  }
+
+  #toast.show { opacity: 1; }
+  #toast.success { border-color: #3fb950; color: #3fb950; }
+  #toast.error { border-color: #f85149; color: #f85149; }
+
+  /* ── SERVERS GRID ── */
+  .servers-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+  }
+
+  .server-card {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    text-align: center;
+  }
+
+  .server-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background: #5865f2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 20px;
+    color: #fff;
+  }
+
+  .server-name { font-weight: 600; font-size: 15px; }
+  .server-id { font-size: 11px; color: #8b949e; font-family: monospace; }
+
+  /* ── FRIENDS ── */
+  .friends-list { display: flex; flex-direction: column; gap: 8px; }
+
+  .friend-row {
+    background: #161b22;
+    border: 1px solid #30363d;
+    border-radius: 10px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .friend-ava {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: #21262d;
+  }
+
+  .friend-info { flex: 1; }
+  .friend-name { font-weight: 600; font-size: 15px; }
+  .friend-status { font-size: 12px; color: #8b949e; }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .status-online { background: #3fb950; }
+  .status-idle { background: #d29922; }
+  .status-dnd { background: #f85149; }
+  .status-offline { background: #484f58; }
+
+  /* ── LOADING ── */
+  .loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 60px;
+    color: #8b949e;
+    font-size: 15px;
+  }
+
+  .spinner {
+    width: 24px;
+    height: 24px;
+    border: 3px solid #30363d;
+    border-top-color: #5865f2;
+    border-radius: 50%;
+    animation: spin .8s linear infinite;
+    margin-left: 12px;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── AVATAR PICKER ── */
+  .avatar-options {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 12px;
+  }
+
+  .avatar-opt {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 3px solid transparent;
+    transition: border-color .2s;
+  }
+
+  .avatar-opt.selected { border-color: #5865f2; }
+  .avatar-opt:hover { border-color: #8b949e; }
+
+  /* ── NITRO STATUS ── */
+  .nitro-card {
+    background: linear-gradient(135deg, #5865f2 0%, #eb459e 100%);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 24px;
+    color: #fff;
+  }
+
+  .nitro-title { font-size: 20px; font-weight: 700; margin-bottom: 8px; }
+  .nitro-sub { font-size: 14px; opacity: .8; }
+
+  /* ── CHANNEL SELECTOR ── */
+  .channel-sel {
+    width: 100%;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: #e6edf3;
+    font-size: 14px;
+    outline: none;
+    margin-bottom: 12px;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  @media (max-width: 600px) {
+    .content { padding: 16px; }
+    .profile-body { flex-direction: column; align-items: flex-start; }
+    .customizer { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOKEN GATE -->
+<div id="gate">
+  <div class="gate-card">
+    <div class="gate-logo">🔑</div>
+    <div class="gate-title">Discord Dashboard</div>
+    <div class="gate-sub">أدخل توكن حسابك للدخول — بيدخلك بالحساب بالظبط زي ما تكون في ديسكورد</div>
+    <input type="password" class="token-input" id="tokenInput"
+           placeholder="ضع توكنك هنا..." autocomplete="off" dir="ltr">
+    <button class="btn-login" id="loginBtn" onclick="doLogin()">دخول</button>
+    <div class="gate-err" id="gateErr">التوكن غلط أو منتهي — جرب مرة ثانية</div>
+    <div class="powered">Powered by Ahmed</div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="nav-brand">
+      <img class="nav-avatar" id="navAva" src="" alt="">
+      <div>
+        <div id="navName">...</div>
+        <div class="nav-user" id="navTag">...</div>
+      </div>
+    </div>
+    <button class="btn-logout" onclick="logout()">خروج</button>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <div class="tab active" onclick="switchTab('profile', this)">👤 الملف الشخصي</div>
+    <div class="tab" onclick="switchTab('customize', this)">✏️ تخصيص</div>
+    <div class="tab" onclick="switchTab('messages', this)">💬 الرسايل</div>
+    <div class="tab" onclick="switchTab('servers', this)">🌐 السيرفرات</div>
+    <div class="tab" onclick="switchTab('friends', this)">👥 الأصدقاء</div>
+  </div>
+
+  <div class="content">
+
+    <!-- PROFILE TAB -->
+    <div class="tab-content active" id="tab-profile">
+      <div class="profile-card">
+        <div class="profile-banner" id="profileBanner"></div>
+        <div class="profile-body">
+          <img class="profile-ava" id="profileAva" src="" alt="">
+          <div class="profile-info">
+            <div class="profile-name" id="profileName">...</div>
+            <div class="profile-tag" id="profileTag">...</div>
+            <div class="badges" id="profileBadges"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="nitro-card" id="nitroCard" style="display:none">
+        <div class="nitro-title">💎 Nitro Active</div>
+        <div class="nitro-sub" id="nitroSub">...</div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="customizer" id="profileStats"></div>
+    </div>
+
+    <!-- CUSTOMIZE TAB -->
+    <div class="tab-content" id="tab-customize">
+      <div class="section-title">✏️ تخصيص الحساب</div>
+      <div class="customizer">
+
+        <!-- Username -->
+        <div class="custom-card">
+          <h3>🏷️ تغيير اسم المستخدم</h3>
+          <div class="form-group">
+            <label class="form-label">اسم جديد</label>
+            <input class="form-input" id="newUsername" placeholder="اكتب الاسم الجديد..." dir="ltr">
+          </div>
+          <div class="form-group">
+            <label class="form-label">كلمة السر (مطلوبة)</label>
+            <input class="form-input" type="password" id="usernamePass" placeholder="كلمة السر..." dir="ltr">
+          </div>
+          <button class="btn-action" onclick="changeUsername()">حفظ الاسم</button>
+        </div>
+
+        <!-- Bio -->
+        <div class="custom-card">
+          <h3>📝 تغيير البايو</h3>
+          <div class="form-group">
+            <label class="form-label">البايو الجديدة (190 حرف max)</label>
+            <textarea class="form-textarea" id="newBio" placeholder="اكتب بايوك..." maxlength="190"></textarea>
+          </div>
+          <button class="btn-action" onclick="changeBio()">حفظ البايو</button>
+        </div>
+
+        <!-- Avatar -->
+        <div class="custom-card">
+          <h3>🖼️ تغيير الصورة</h3>
+          <div class="form-group">
+            <label class="form-label">رابط الصورة (jpg/png/gif)</label>
+            <input class="form-input" id="newAvaUrl" placeholder="https://..." dir="ltr">
+          </div>
+          <button class="btn-action" onclick="changeAvatar()">تغيير الصورة</button>
+        </div>
+
+        <!-- Banner Color -->
+        <div class="custom-card">
+          <h3>🎨 لون البانر</h3>
+          <div class="form-group">
+            <label class="form-label">اختار لون</label>
+            <input type="color" class="form-input" id="bannerColor" value="#5865f2" style="height:50px; padding:4px; cursor:pointer">
+          </div>
+          <button class="btn-action" onclick="changeBannerColor()">تطبيق اللون</button>
+        </div>
+
+        <!-- Status / Custom Status -->
+        <div class="custom-card">
+          <h3>💬 الستاتس المخصص</h3>
+          <div class="form-group">
+            <label class="form-label">نص الستاتس</label>
+            <input class="form-input" id="customStatus" placeholder="اكتب ستاتسك..." dir="rtl">
+          </div>
+          <div class="form-group">
+            <label class="form-label">إيموجي (يونيكود)</label>
+            <input class="form-input" id="statusEmoji" placeholder="🎮" dir="ltr" maxlength="4" style="text-align:center;font-size:24px">
+          </div>
+          <button class="btn-action" onclick="setCustomStatus()">تعيين الستاتس</button>
+        </div>
+
+        <!-- Hypesquad Badge -->
+        <div class="custom-card">
+          <h3>🏅 اختار شارة HypeSquad</h3>
+          <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap">
+            <button class="badge" onclick="setHypesquad(1)" id="hype1">🏠 Bravery</button>
+            <button class="badge" onclick="setHypesquad(2)" id="hype2">💡 Brilliance</button>
+            <button class="badge" onclick="setHypesquad(3)" id="hype3">⚖️ Balance</button>
+          </div>
+          <button class="btn-danger" onclick="removeHypesquad()">إزالة الشارة</button>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- MESSAGES TAB -->
+    <div class="tab-content" id="tab-messages">
+      <div class="section-title">💬 الرسايل</div>
+
+      <!-- Channel Message Fetcher -->
+      <div class="custom-card" style="margin-bottom:24px">
+        <h3>📥 جلب رسايل قناة</h3>
+        <div class="form-group">
+          <label class="form-label">ID القناة</label>
+          <input class="form-input" id="chanId" placeholder="1234567890..." dir="ltr">
+        </div>
+        <div class="form-group">
+          <label class="form-label">عدد الرسايل (max 100)</label>
+          <input class="form-input" type="number" id="msgLimit" value="50" min="1" max="100">
+        </div>
+        <button class="btn-action" onclick="fetchMessages()">جلب الرسايل</button>
+      </div>
+
+      <!-- Messages Display -->
+      <div id="messagesArea">
+        <div class="loading" id="msgLoading" style="display:none">
+          <div class="spinner"></div>
+          جاري الجلب...
+        </div>
+        <div class="msg-table" id="msgTable" style="display:none">
+          <table>
+            <thead>
+              <tr>
+                <th>المرسل</th>
+                <th>الرسالة</th>
+                <th>الوقت</th>
+                <th>الحالة</th>
+              </tr>
+            </thead>
+            <tbody id="msgBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Deleted/Edited Tracker note -->
+      <div class="custom-card" style="margin-top:24px;border-color:#d29922">
+        <h3 style="color:#d29922">⚠️ ملاحظة — الرسايل المحذوفة والمتعدلة</h3>
+        <p style="color:#8b949e;font-size:13px;line-height:1.6">
+          Discord API ما بيرجع الرسايل المحذوفة مباشرة — الحل: ال Dashboard يمسك snapshot من الرسايل قبل ما تنحذف عن طريق Gateway (WebSocket). الرسايل اللي جبناها هنا — اللي تنحذف أو تتعدل بعدين بيتعلم عليها تلقائي بلونين مختلفين.
+        </p>
+      </div>
+    </div>
+
+    <!-- SERVERS TAB -->
+    <div class="tab-content" id="tab-servers">
+      <div class="section-title">🌐 السيرفرات</div>
+      <div id="serversArea">
+        <div class="loading">
+          <div class="spinner"></div>
+          جاري تحميل السيرفرات...
+        </div>
+      </div>
+    </div>
+
+    <!-- FRIENDS TAB -->
+    <div class="tab-content" id="tab-friends">
+      <div class="section-title">👥 قائمة الأصدقاء</div>
+      <div id="friendsArea">
+        <div class="loading">
+          <div class="spinner"></div>
+          جاري تحميل الأصدقاء...
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<script>
+// ── STATE ──
+let TOKEN = '';
+let ME = null;
+let WS = null;
+let msgCache = {}; // { msgId: { content, author, timestamp } }
+let msgDeletedIds = new Set();
+let msgEditedIds  = new Set();
+
+// ── HELPERS ──
+const $ = id => document.getElementById(id);
+const API = 'https://discord.com/api/v10';
+
+async function dFetch(path, opts = {}) {
+  const r = await fetch(API + path, {
+    ...opts,
+    headers: {
+      'Authorization': TOKEN,
+      'Content-Type': 'application/json',
+      ...(opts.headers || {})
+    }
+  });
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({}));
+    throw new Error(err.message || r.status);
+  }
+  return r.json();
+}
+
+function toast(msg, type = '') {
+  const t = $('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  setTimeout(() => { t.className = ''; }, 3000);
+}
+
+function avatarUrl(user, size = 128) {
+  if (user.avatar)
+    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${user.avatar.startsWith('a_') ? 'gif' : 'png'}?size=${size}`;
+  const def = (BigInt(user.id) >> 22n) % 6n;
+  return `https://cdn.discordapp.com/embed/avatars/${def}.png`;
+}
+
+function relTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleString('ar-EG');
+}
+
+// ── LOGIN ──
+async function doLogin() {
+  const tok = $('tokenInput').value.trim();
+  if (!tok) return;
+  TOKEN = tok;
+  $('loginBtn').disabled = true;
+  $('loginBtn').textContent = 'جاري الدخول...';
+  $('gateErr').style.display = 'none';
+  try {
+    ME = await dFetch('/users/@me');
+    $('gate').style.display = 'none';
+    $('app').style.display = 'block';
+    initApp();
+    startGateway();
+  } catch (e) {
+    TOKEN = '';
+    $('gateErr').style.display = 'block';
+    $('loginBtn').disabled = false;
+    $('loginBtn').textContent = 'دخول';
+  }
+}
+
+$('tokenInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') doLogin();
+});
+
+function logout() {
+  TOKEN = '';
+  ME = null;
+  if (WS) WS.close();
+  $('app').style.display = 'none';
+  $('gate').style.display = 'flex';
+  $('tokenInput').value = '';
+  $('loginBtn').disabled = false;
+  $('loginBtn').textContent = 'دخول';
+}
+
+// ── GATEWAY (WebSocket) for deleted/edited tracking ──
+function startGateway() {
+  WS = new WebSocket('wss://gateway.discord.gg/?v=10&encoding=json');
+
+  WS.onmessage = async e => {
+    const payload = JSON.parse(e.data);
+    const { op, d, t } = payload;
+
+    if (op === 10) { // HELLO
+      const interval = d.heartbeat_interval;
+      setInterval(() => WS.send(JSON.stringify({ op: 1, d: null })), interval);
+      // IDENTIFY
+      WS.send(JSON.stringify({
+        op: 2,
+        d: {
+          token: TOKEN,
+          intents: (1 << 0) | (1 << 9) | (1 << 12),
+          properties: { os: 'linux', browser: 'disco', device: 'disco' }
+        }
+      }));
+    }
+
+    if (op === 0) {
+      if (t === 'MESSAGE_CREATE') {
+        // Cache for deleted tracking
+        msgCache[d.id] = {
+          content: d.content,
+          author: d.author?.username || '?',
+          timestamp: d.timestamp
+        };
+      }
+      if (t === 'MESSAGE_DELETE') {
+        msgDeletedIds.add(d.id);
+        markRowDeleted(d.id);
+      }
+      if (t === 'MESSAGE_UPDATE') {
+        msgEditedIds.add(d.id);
+        // Update cache with new content
+        if (msgCache[d.id]) {
+          msgCache[d.id].editedContent = d.content;
+        }
+        markRowEdited(d.id, d.content);
+      }
+    }
+  };
+}
+
+function markRowDeleted(id) {
+  const row = document.querySelector(`tr[data-id="${id}"]`);
+  if (!row) return;
+  row.querySelector('.msg-content').classList.add('msg-deleted');
+  row.querySelector('.msg-content').textContent = '[محذوفة] ' + (row.querySelector('.msg-content').textContent);
+  const badge = row.querySelector('.msg-status-badge');
+  if (badge) { badge.className = 'msg-badge badge-del'; badge.textContent = '🗑️ محذوفة'; }
+}
+
+function markRowEdited(id, newContent) {
+  const row = document.querySelector(`tr[data-id="${id}"]`);
+  if (!row) return;
+  const cell = row.querySelector('.msg-content');
+  cell.classList.add('msg-edited');
+  if (newContent) cell.textContent = newContent + ' ✏️';
+  const badge = row.querySelector('.msg-status-badge');
+  if (badge) { badge.className = 'msg-badge badge-edit'; badge.textContent = '✏️ معدّلة'; }
+}
+
+// ── INIT APP ──
+function initApp() {
+  // Navbar
+  $('navAva').src = avatarUrl(ME, 64);
+  $('navName').textContent = ME.global_name || ME.username;
+  $('navTag').textContent = '@' + ME.username;
+
+  // Profile tab
+  $('profileAva').src = avatarUrl(ME, 128);
+  $('profileName').textContent = ME.global_name || ME.username;
+  $('profileTag').textContent = '@' + ME.username + (ME.discriminator && ME.discriminator !== '0' ? '#' + ME.discriminator : '');
+
+  if (ME.banner_color) {
+    $('profileBanner').style.background = ME.banner_color;
+  } else if (ME.banner) {
+    $('profileBanner').style.background = `url(https://cdn.discordapp.com/banners/${ME.id}/${ME.banner}.${ME.banner.startsWith('a_') ? 'gif' : 'png'}?size=600) center/cover`;
+  }
+
+  // Badges
+  const badges = getBadges(ME.flags || 0);
+  $('profileBadges').innerHTML = badges.map(b =>
+    `<span class="badge">${b}</span>`
+  ).join('');
+
+  // Nitro
+  if (ME.premium_type && ME.premium_type > 0) {
+    $('nitroCard').style.display = 'block';
+    const types = { 1: 'Nitro Classic', 2: 'Nitro', 3: 'Nitro Basic' };
+    $('nitroSub').textContent = types[ME.premium_type] || 'Nitro';
+  }
+
+  // Stats
+  $('profileStats').innerHTML = `
+    <div class="custom-card">
+      <h3>📋 معلومات الحساب</h3>
+      <div style="font-size:13px;color:#8b949e;line-height:2">
+        <div>🆔 ID: <code style="color:#e6edf3;background:#0d1117;padding:2px 6px;border-radius:4px;font-size:12px">${ME.id}</code></div>
+        <div>📅 انشئ: ${new Date((BigInt(ME.id) >> 22n) + 1420070400000n).toLocaleDateString('ar-EG')}</div>
+        <div>📧 إيميل: ${ME.email || 'مخفي'}</div>
+        <div>📱 MFA: ${ME.mfa_enabled ? '✅ مفعل' : '❌ مو مفعل'}</div>
+        <div>🌍 اللغة: ${ME.locale || '؟'}</div>
+      </div>
+    </div>
+  `;
+
+  // Load servers & friends silently
+  loadServers();
+  loadFriends();
+}
+
+function getBadges(flags) {
+  const map = [
+    [1 << 0, '👨‍💼 Staff'],
+    [1 << 1, '📋 Partner'],
+    [1 << 2, '🎉 HypeSquad Events'],
+    [1 << 6, '🏠 HypeSquad Bravery'],
+    [1 << 7, '💡 HypeSquad Brilliance'],
+    [1 << 8, '⚖️ HypeSquad Balance'],
+    [1 << 9, '💎 Early Supporter'],
+    [1 << 14, '🤖 Bug Hunter Gold'],
+    [1 << 17, '🏅 Verified Bot Dev'],
+    [1 << 18, '🤝 Moderator Alumni'],
+    [1 << 22, '🌱 Active Developer'],
+  ];
+  return map.filter(([bit]) => (flags & bit) !== 0).map(([, label]) => label);
+}
+
+// ── TABS ──
+function switchTab(name, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  $('tab-' + name).classList.add('active');
+}
+
+// ── CUSTOMIZE ──
+async function changeUsername() {
+  const username = $('newUsername').value.trim();
+  const password = $('usernamePass').value.trim();
+  if (!username || !password) return toast('فعّل الحقلين', 'error');
+  try {
+    await dFetch('/users/@me', {
+      method: 'PATCH',
+      body: JSON.stringify({ username, password })
+    });
+    ME.username = username;
+    $('navName').textContent = username;
+    $('profileName').textContent = username;
+    toast('تم تغيير الاسم ✅', 'success');
+  } catch (e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+async function changeBio() {
+  const bio = $('newBio').value;
+  try {
+    await dFetch('/users/@me', {
+      method: 'PATCH',
+      body: JSON.stringify({ bio })
+    });
+    toast('تم تغيير البايو ✅', 'success');
+  } catch (e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+async function changeAvatar() {
+  const url = $('newAvaUrl').value.trim();
+  if (!url) return toast('ضع رابط الصورة', 'error');
+  try {
+    const r = await fetch(url);
+    const blob = await r.blob();
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const b64 = reader.result;
+      await dFetch('/users/@me', {
+        method: 'PATCH',
+        body: JSON.stringify({ avatar: b64 })
+      });
+      $('navAva').src = url;
+      $('profileAva').src = url;
+      toast('تم تغيير الصورة ✅', 'success');
+    };
+    reader.readAsDataURL(blob);
+  } catch (e) { toast('خطأ في رفع الصورة: ' + e.message, 'error'); }
+}
+
+async function changeBannerColor() {
+  const color = $('bannerColor').value;
+  try {
+    await dFetch('/users/@me', {
+      method: 'PATCH',
+      body: JSON.stringify({ banner_color: color })
+    });
+    $('profileBanner').style.background = color;
+    toast('تم تغيير لون البانر ✅', 'success');
+  } catch (e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+async function setCustomStatus() {
+  const text  = $('customStatus').value;
+  const emoji = $('statusEmoji').value;
+  try {
+    await dFetch('/users/@me/settings', {
+      method: 'PATCH',
+      body: JSON.stringify({
+        custom_status: {
+          text: text || null,
+          emoji_name: emoji || null
+        }
+      })
+    });
+    toast('تم تعيين الستاتس ✅', 'success');
+  } catch (e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+async function setHypesquad(house) {
+  try {
+    await dFetch('/hypesquad/online', {
+      method: 'POST',
+      body: JSON.stringify({ house_id: house })
+    });
+    ['hype1','hype2','hype3'].forEach((id,i) => {
+      $(`hype${i+1}`).classList.toggle('active-badge', i+1 === house);
+    });
+    toast('تم تغيير الشارة ✅', 'success');
+  } catch (e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+async function removeHypesquad() {
+  try {
+    await fetch(API + '/hypesquad/online', {
+      method: 'DELETE',
+      headers: { 'Authorization': TOKEN }
+    });
+    ['hype1','hype2','hype3'].forEach(id => $(id).classList.remove('active-badge'));
+    toast('تم إزالة الشارة ✅', 'success');
+  } catch (e) { toast('خطأ: ' + e.message, 'error'); }
+}
+
+// ── MESSAGES ──
+async function fetchMessages() {
+  const channelId = $('chanId').value.trim();
+  const limit     = Math.min(100, parseInt($('msgLimit').value) || 50);
+  if (!channelId) return toast('ضع ID القناة', 'error');
+
+  $('msgLoading').style.display = 'flex';
+  $('msgTable').style.display = 'none';
+
+  try {
+    const msgs = await dFetch(`/channels/${channelId}/messages?limit=${limit}`);
+    // Cache them all
+    msgs.forEach(m => {
+      msgCache[m.id] = {
+        content: m.content,
+        author: m.author?.username || '?',
+        timestamp: m.timestamp
+      };
+    });
+
+    renderMessages(msgs);
+    $('msgLoading').style.display = 'none';
+    $('msgTable').style.display = 'block';
+  } catch (e) {
+    $('msgLoading').style.display = 'none';
+    toast('خطأ: ' + e.message + ' — تأكد إن عندك وصول للقناة', 'error');
+  }
+}
+
+function renderMessages(msgs) {
+  const body = $('msgBody');
+  body.innerHTML = '';
+  if (!msgs.length) {
+    body.innerHTML = '<tr><td colspan="4" style="text-align:center;color:#8b949e;padding:40px">لا توجد رسايل</td></tr>';
+    return;
+  }
+  msgs.forEach(m => {
+    const isDel = msgDeletedIds.has(m.id);
+    const isEdit = m.edited_timestamp || msgEditedIds.has(m.id);
+    const statusBadge = isDel
+      ? '<span class="msg-badge badge-del">🗑️ محذوفة</span>'
+      : isEdit
+        ? '<span class="msg-badge badge-edit">✏️ معدّلة</span>'
+        : '<span class="msg-badge badge-normal">عادية</span>';
+
+    const content = m.content || (m.attachments?.length ? `[مرفق: ${m.attachments.length}]` : m.embeds?.length ? '[embed]' : '—');
+    const cls = isDel ? 'msg-deleted' : isEdit ? 'msg-edited' : 'msg-normal';
+
+    body.innerHTML += `
+      <tr data-id="${m.id}">
+        <td>
+          <div style="display:flex;align-items:center;gap:8px">
+            <img src="${avatarUrl(m.author, 32)}"
+                 style="width:28px;height:28px;border-radius:50%;background:#21262d"
+                 onerror="this.style.display='none'">
+            <span style="font-weight:600;font-size:13px">${m.author?.username || '؟'}</span>
+          </div>
+        </td>
+        <td class="msg-content ${cls}" style="max-width:300px;word-break:break-word">${content}</td>
+        <td style="color:#8b949e;white-space:nowrap;font-size:12px">${relTime(m.timestamp)}</td>
+        <td class="msg-status-badge">${statusBadge}</td>
+      </tr>
+    `;
+  });
+}
+
+// ── SERVERS ──
+async function loadServers() {
+  try {
+    const guilds = await dFetch('/users/@me/guilds');
+    const grid = guilds.map(g => {
+      const icon = g.icon
+        ? `<img class="server-icon" src="https://cdn.discordapp.com/icons/${g.id}/${g.icon}.png?size=64" onerror="this.outerHTML='<div class=\\'server-icon\\'>${g.name[0]}</div>'">`
+        : `<div class="server-icon">${g.name[0]}</div>`;
+      return `
+        <div class="server-card">
+          ${icon}
+          <div class="server-name">${g.name}</div>
+          <div class="server-id">${g.id}</div>
+          ${g.owner ? '<span class="badge active-badge">👑 Owner</span>' : ''}
+        </div>
+      `;
+    }).join('');
+    $('serversArea').innerHTML = `<div class="servers-grid">${grid}</div>`;
+  } catch (e) {
+    $('serversArea').innerHTML = `<div class="loading" style="color:#f85149">خطأ في تحميل السيرفرات: ${e.message}</div>`;
+  }
+}
+
+// ── FRIENDS ──
+async function loadFriends() {
+  try {
+    const rels = await dFetch('/users/@me/relationships');
+    const friends = rels.filter(r => r.type === 1); // type 1 = friend
+    if (!friends.length) {
+      $('friendsArea').innerHTML = '<div class="loading" style="color:#8b949e">لا يوجد أصدقاء حالياً</div>';
+      return;
+    }
+    const statusMap = {
+      online:  ['🟢', 'status-online',  'أونلاين'],
+      idle:    ['🟡', 'status-idle',    'أيدل'],
+      dnd:     ['🔴', 'status-dnd',     'مشغول'],
+      offline: ['⚫', 'status-offline', 'أوفلاين'],
+    };
+    const rows = friends.map(r => {
+      const u = r.user;
+      const st = statusMap[u.status || 'offline'] || statusMap.offline;
+      return `
+        <div class="friend-row">
+          <img class="friend-ava" src="${avatarUrl(u, 64)}" onerror="this.style.background='#21262d'">
+          <div class="friend-info">
+            <div class="friend-name">${u.global_name || u.username}</div>
+            <div class="friend-status">@${u.username}</div>
+          </div>
+          <div class="status-dot ${st[1]}" title="${st[2]}"></div>
+        </div>
+      `;
+    }).join('');
+    $('friendsArea').innerHTML = `<div class="friends-list">${rows}</div>`;
+  } catch (e) {
+    $('friendsArea').innerHTML = `<div class="loading" style="color:#f85149">خطأ: ${e.message}</div>`;
+  }
+}
+</script>
+</body>
+  </html>
